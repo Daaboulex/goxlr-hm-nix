@@ -61,7 +61,7 @@ for cmd in goxlr-client jq; do
   fi
 done
 
-STATUS=$(goxlr-client --status-json 2>/dev/null) || {
+STATUS=$(goxlr-client --status-json) || {
   echo "Error: goxlr-client --status-json failed. Is the daemon running?" >&2
   exit 1
 }
@@ -81,8 +81,8 @@ ORIG_PROFILE=$(echo "$MIXER" | jq -r '.profile_name')
 ORIG_MIC_PROFILE=$(echo "$MIXER" | jq -r '.mic_profile_name')
 
 # Read available profiles from top-level .files
-readarray -t PROFILES < <(echo "$STATUS" | jq -r '.files.profiles[]' 2>/dev/null)
-readarray -t MIC_PROFILES < <(echo "$STATUS" | jq -r '.files.mic_profiles[]' 2>/dev/null)
+readarray -t PROFILES < <(echo "$STATUS" | jq -r '.files.profiles[]')
+readarray -t MIC_PROFILES < <(echo "$STATUS" | jq -r '.files.mic_profiles[]')
 
 # Validate --profile target exists
 if [ "$MODE" = "single" ]; then
@@ -107,9 +107,11 @@ NEEDS_RESTORE=false
 
 cleanup() {
   if [ "$NEEDS_RESTORE" = "true" ]; then
-    goxlr-client profiles device load "$ORIG_PROFILE" 2>/dev/null || true
+    goxlr-client profiles device load "$ORIG_PROFILE" ||
+      echo "Error: could not switch the mixer back to device profile '${ORIG_PROFILE}'; load it in the GoXLR Utility" >&2
     sleep 0.5
-    goxlr-client profiles microphone load "$ORIG_MIC_PROFILE" 2>/dev/null || true
+    goxlr-client profiles microphone load "$ORIG_MIC_PROFILE" ||
+      echo "Error: could not switch the mixer back to mic profile '${ORIG_MIC_PROFILE}'; load it in the GoXLR Utility" >&2
   fi
 }
 trap cleanup EXIT
@@ -119,7 +121,7 @@ trap cleanup EXIT
 # ---------------------------------------------------------------------------
 refresh_mixer() {
   local st
-  st=$(goxlr-client --status-json 2>/dev/null) || {
+  st=$(goxlr-client --status-json) || {
     echo "Error: failed to re-read status after profile switch" >&2
     return 1
   }
@@ -481,7 +483,7 @@ emit_full_profile() {
   submix_data=$(echo "$MIXER" | jq -r '.levels.submix')
   if [ "$submix_supported" = "true" ] && [ "$submix_data" != "null" ]; then
     local has_inputs
-    has_inputs=$(echo "$submix_data" | jq -r '.inputs | length' 2>/dev/null || echo "0")
+    has_inputs=$(echo "$submix_data" | jq -r '.inputs | length')
 
     echo "${prefix}  # Submix settings"
     echo "${prefix}  submix = {"
@@ -495,7 +497,7 @@ emit_full_profile() {
     # Submix volumes (from .inputs[].volume)
     if [ "$has_inputs" -gt 0 ]; then
       echo "${prefix}    volumes = {"
-      echo "$submix_data" | jq -r '.inputs | to_entries[] | "\(.key) \(.value.volume)"' 2>/dev/null | while read -r ch val; do
+      echo "$submix_data" | jq -r '.inputs | to_entries[] | "\(.key) \(.value.volume)"' | while read -r ch val; do
         local nix_ch pct
         nix_ch=$(map_channel "$ch")
         pct=$(vol_percent "$val")
@@ -505,7 +507,7 @@ emit_full_profile() {
 
       # Submix linked (from .inputs[].linked)
       echo "${prefix}    linked = {"
-      echo "$submix_data" | jq -r '.inputs | to_entries[] | "\(.key) \(.value.linked)"' 2>/dev/null | while read -r ch val; do
+      echo "$submix_data" | jq -r '.inputs | to_entries[] | "\(.key) \(.value.linked)"' | while read -r ch val; do
         local nix_ch
         nix_ch=$(map_channel "$ch")
         echo "${prefix}      ${nix_ch} = ${val};"
@@ -515,10 +517,10 @@ emit_full_profile() {
 
     # Submix output mix (from .outputs)
     local submix_outputs
-    submix_outputs=$(echo "$submix_data" | jq -r '.outputs // empty' 2>/dev/null || true)
+    submix_outputs=$(echo "$submix_data" | jq -r '.outputs // empty')
     if [ -n "$submix_outputs" ] && [ "$submix_outputs" != "null" ]; then
       echo "${prefix}    outputMix = {"
-      echo "$submix_data" | jq -r '.outputs | to_entries[] | "\(.key) \(.value)"' 2>/dev/null | while read -r dev mix; do
+      echo "$submix_data" | jq -r '.outputs | to_entries[] | "\(.key) \(.value)"' | while read -r dev mix; do
         local nix_dev nix_mix
         nix_dev=$(map_router_output "$dev")
         nix_mix=$(echo "$mix" | tr '[:upper:]' '[:lower:]')
@@ -772,7 +774,7 @@ if [ "$MODE" = "single" ]; then
 
   if [ "$TARGET_PROFILE" != "$ORIG_PROFILE" ]; then
     NEEDS_RESTORE=true
-    goxlr-client profiles device load "$TARGET_PROFILE" 2>/dev/null || {
+    goxlr-client profiles device load "$TARGET_PROFILE" || {
       echo "Error: failed to load profile '${TARGET_PROFILE}'" >&2
       exit 1
     }
@@ -808,7 +810,7 @@ NEEDS_RESTORE=true
 for profile in "${PROFILES[@]}"; do
   # Load profile
   if [ "$profile" != "$ORIG_PROFILE" ]; then
-    goxlr-client profiles device load "$profile" 2>/dev/null || {
+    goxlr-client profiles device load "$profile" || {
       echo "# Error: failed to load profile '${profile}' — skipping" >&2
       continue
     }
@@ -819,7 +821,10 @@ for profile in "${PROFILES[@]}"; do
     # with the original profile can just use what we already have, but if
     # we're coming back to it after switching we need to reload.
     if [ "$profile" != "$(echo "$MIXER" | jq -r '.profile_name')" ]; then
-      goxlr-client profiles device load "$profile" 2>/dev/null || continue
+      goxlr-client profiles device load "$profile" || {
+        echo "# Error: failed to reload profile '${profile}', skipping" >&2
+        continue
+      }
       sleep 0.5
       refresh_mixer
     fi
@@ -856,7 +861,7 @@ echo "# ======================================================================"
 for mic_profile in "${MIC_PROFILES[@]}"; do
   # Load mic profile
   if [ "$mic_profile" != "$(echo "$MIXER" | jq -r '.mic_profile_name')" ]; then
-    goxlr-client profiles microphone load "$mic_profile" 2>/dev/null || {
+    goxlr-client profiles microphone load "$mic_profile" || {
       echo "# Error: failed to load mic profile '${mic_profile}' — skipping" >&2
       continue
     }
