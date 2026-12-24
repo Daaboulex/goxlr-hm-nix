@@ -21,3 +21,6 @@ Instructions for AI assistants. CONTRIBUTING.md applies to you as well; read it 
   no check catches.
 
 ## This project
+
+- Never open a pull request upstream with AI-written code; offering anything upstream is the
+  owner's call.
