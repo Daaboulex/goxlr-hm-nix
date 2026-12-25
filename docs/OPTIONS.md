@@ -26,7 +26,7 @@ Type: `null or boolean`. Default: `null`.
 
 ### `programs.goxlr.coughButton.muteBehaviour`
 
-Where a press mutes to: all, to-stream, to-voice-chat, to-phones, to-line-out
+Where a press mutes to: all, to-stream, to-stream2, to-streams, to-voice-chat, to-phones, to-line-out
 
 Type: `null or string`. Default: `null`.
 
@@ -376,7 +376,7 @@ Example:
 
 ### `programs.goxlr.faderMuteBehaviour`
 
-Per-fader mute behaviour on single press. Keys: a, b, c, d. Values: all, to-stream, to-voice-chat, to-phones, to-line-out. Hold always mutes to all.
+Per-fader mute behaviour on single press. Keys: a, b, c, d. Values: all, to-stream, to-stream2, to-streams, to-voice-chat, to-phones, to-line-out. Hold always mutes to all.
 
 Type: `attribute set of (null or string)`. Default: `{ }`.
 
@@ -406,7 +406,7 @@ Example:
 
 ### `programs.goxlr.faders`
 
-Map faders (a, b, c, d) to channel names (mic, chat, music, game, console, system, sample, headphones, mic-monitor, line-out).
+Map faders (a, b, c, d) to channel names (mic, line-in, chat, music, game, console, system, sample, headphones, mic-monitor, line-out).
 
 Type: `attribute set of string`. Default: `{ }`.
 
@@ -602,7 +602,7 @@ Type: `null or string`. Default: `null`.
 
 ### `programs.goxlr.microphone.compressor.attack`
 
-Compressor attack time (e.g., comp0ms, comp2ms, comp3ms, ... comp20ms)
+Compressor attack time (e.g., comp0ms, comp2ms, comp3ms, ... comp40ms)
 
 Type: `null or string`. Default: `null`.
 
@@ -620,7 +620,7 @@ Type: `null or string`. Default: `null`.
 
 ### `programs.goxlr.microphone.compressor.release`
 
-Compressor release time (e.g., comp0ms, comp15ms, comp25ms, ... comp1000ms)
+Compressor release time (e.g., comp0ms, comp15ms, comp25ms, ... comp3000ms)
 
 Type: `null or string`. Default: `null`.
 
@@ -806,7 +806,7 @@ Type: `null or string`. Default: `null`.
 
 ### `programs.goxlr.powerActions.wake.reloadSettings`
 
-Whether to reload daemon settings on wake
+Whether to apply the loaded device profile to the mixer again on wake
 
 Type: `boolean`. Default: `false`.
 
@@ -820,7 +820,7 @@ Type: `null or string`. Default: `null`.
 
 Audio routing matrix. Keys are input devices, values are attrsets of output devices to booleans.
 Inputs: microphone, chat, music, game, console, line-in, system, samples
-Outputs: headphones, broadcast-mix, chat-mic, sampler, line-out
+Outputs: headphones, broadcast-mix, chat-mic, sampler, line-out, stream-mix2
 
 Type: `attribute set of attribute set of boolean`. Default: `{ }`.
 
@@ -1006,7 +1006,7 @@ Example:
 
 ### `programs.goxlr.submix.monitorMix`
 
-Output device to monitor (e.g., headphones, broadcast-mix, chat-mic, sampler, line-out)
+Output device to monitor: headphones, broadcast-mix, chat-mic, sampler, line-out, stream-mix2
 
 Type: `null or string`. Default: `null`.
 
@@ -1042,7 +1042,7 @@ Example:
 
 ### `programs.goxlr.volumes`
 
-Channel volume levels (0-100 percent). Keys are channel names: mic, chat, music, game, console, system, sample, headphones, mic-monitor, line-out.
+Channel volume levels (0-100 percent). Keys are channel names: mic, line-in, chat, music, game, console, system, sample, headphones, mic-monitor, line-out.
 
 Type: `attribute set of signed integer`. Default: `{ }`.
 

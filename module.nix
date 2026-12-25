@@ -873,7 +873,7 @@ in
         headphones = 85;
         line-out = 50;
       };
-      description = "Channel volume levels (0-100 percent). Keys are channel names: mic, chat, music, game, console, system, sample, headphones, mic-monitor, line-out.";
+      description = "Channel volume levels (0-100 percent). Keys are channel names: mic, line-in, chat, music, game, console, system, sample, headphones, mic-monitor, line-out.";
     };
 
     # --- Fader assignments ---
@@ -886,7 +886,7 @@ in
         c = "chat";
         d = "system";
       };
-      description = "Map faders (a, b, c, d) to channel names (mic, chat, music, game, console, system, sample, headphones, mic-monitor, line-out).";
+      description = "Map faders (a, b, c, d) to channel names (mic, line-in, chat, music, game, console, system, sample, headphones, mic-monitor, line-out).";
     };
 
     # --- Fader mute behaviour ---
@@ -897,7 +897,7 @@ in
         a = "all";
         b = "to-stream";
       };
-      description = "Per-fader mute behaviour on single press. Keys: a, b, c, d. Values: all, to-stream, to-voice-chat, to-phones, to-line-out. Hold always mutes to all.";
+      description = "Per-fader mute behaviour on single press. Keys: a, b, c, d. Values: all, to-stream, to-stream2, to-streams, to-voice-chat, to-phones, to-line-out. Hold always mutes to all.";
     };
 
     # --- Fader mute state ---
@@ -944,7 +944,7 @@ in
       description = ''
         Audio routing matrix. Keys are input devices, values are attrsets of output devices to booleans.
         Inputs: microphone, chat, music, game, console, line-in, system, samples
-        Outputs: headphones, broadcast-mix, chat-mic, sampler, line-out
+        Outputs: headphones, broadcast-mix, chat-mic, sampler, line-out, stream-mix2
       '';
     };
 
@@ -967,8 +967,8 @@ in
       compressor = {
         threshold = mkNullInt "Compressor threshold in dB (-24 to 0)";
         ratio = mkNullStr "Compressor ratio (e.g., ratio1-0, ratio1-1, ... ratio64-0)";
-        attack = mkNullStr "Compressor attack time (e.g., comp0ms, comp2ms, comp3ms, ... comp20ms)";
-        release = mkNullStr "Compressor release time (e.g., comp0ms, comp15ms, comp25ms, ... comp1000ms)";
+        attack = mkNullStr "Compressor attack time (e.g., comp0ms, comp2ms, comp3ms, ... comp40ms)";
+        release = mkNullStr "Compressor release time (e.g., comp0ms, comp15ms, comp25ms, ... comp3000ms)";
         makeUp = mkNullInt "Compressor make-up gain in dB";
       };
 
@@ -1033,7 +1033,7 @@ in
         description = "Output device mix assignment. Keys are output devices (lowercase-hyphenated), values are mix names (a or b).";
       };
 
-      monitorMix = mkNullStr "Output device to monitor (e.g., headphones, broadcast-mix, chat-mic, sampler, line-out)";
+      monitorMix = mkNullStr "Output device to monitor: headphones, broadcast-mix, chat-mic, sampler, line-out, stream-mix2";
     };
 
     # --- Effects panel ---
@@ -1154,7 +1154,7 @@ in
     # --- Cough button ---
     coughButton = {
       isHold = mkNullBool "Whether cough button only mutes while held (not toggled)";
-      muteBehaviour = mkNullStr "Where a press mutes to: all, to-stream, to-voice-chat, to-phones, to-line-out";
+      muteBehaviour = mkNullStr "Where a press mutes to: all, to-stream, to-stream2, to-streams, to-voice-chat, to-phones, to-line-out";
       muteState = mkNullStr "Cough button mute state: unmuted, muted-to-x, muted-to-all";
     };
 
@@ -1257,7 +1257,7 @@ in
         reloadSettings = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Whether to reload daemon settings on wake";
+          description = "Whether to apply the loaded device profile to the mixer again on wake";
         };
         profile = mkNullStr "Device profile to load on wake";
         micProfile = mkNullStr "Mic profile to load on wake";
