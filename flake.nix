@@ -39,12 +39,11 @@
       perSystem =
         { system, ... }:
         {
-          # Instantiate the HM module (enabled) so activation-time errors surface.
           checks.module-eval = inputs.std.lib.homeModuleCheck {
             inherit (inputs) nixpkgs home-manager;
             inherit system;
             module = ./module.nix;
-            config.programs.goxlr.enable = true;
+            config.programs.goxlr = import ./tests/every-option.nix;
           };
 
           checks.apply-commands-parse =
@@ -60,37 +59,7 @@
                       homeDirectory = "/home/ci";
                       stateVersion = "24.05";
                     };
-                    programs.goxlr = {
-                      enable = true;
-                      microphone = {
-                        gate.threshold = -30;
-                        compressor.threshold = -20;
-                        equaliser."equalizer31-hz".gain = -2;
-                      };
-                      effects = {
-                        reverb = {
-                          earlyLevel = -5;
-                          tailLevel = -5;
-                          lowColour = -10;
-                          highColour = -10;
-                          highFactor = -5;
-                          diffuse = -10;
-                          modSpeed = -5;
-                          modDepth = -5;
-                        };
-                        pitch.amount = -6;
-                        gender.amount = -3;
-                        megaphone = {
-                          style = "megaphone";
-                          postGain = -4;
-                        };
-                        robot = {
-                          threshold = -20;
-                          dryMix = -6;
-                          ranges.low.gain = -4;
-                        };
-                      };
-                    };
+                    programs.goxlr = import ./tests/every-option.nix;
                   }
                 ];
               };
@@ -106,7 +75,7 @@
                   cat refusal >&2
                   exit 1
                 fi
-              done < <(grep '^goxlr-client ' ${toString home.config.systemd.user.services.goxlr-apply.Service.ExecStart})
+              done < <(sed -n 's/ || { .*//; /^goxlr-client /p' ${toString home.config.systemd.user.services.goxlr-apply.Service.ExecStart})
               if [ "$seen" -eq 0 ]; then
                 echo "the apply script holds no goxlr-client command" >&2
                 exit 1
