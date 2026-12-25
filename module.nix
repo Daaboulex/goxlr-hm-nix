@@ -21,6 +21,9 @@ let
 
   mkDeviceCmd = args: "goxlr-client ${deviceFlag}${args}";
 
+  # why: goxlr-client refuses a value that starts with a hyphen unless it follows --
+  signed = value: "-- ${toString value}";
+
   # Sampler case transformation — goxlr-client expects lowercase-hyphenated keys
   samplerBank =
     bank:
@@ -148,10 +151,10 @@ let
       g = cfg.microphone.gate;
     in
     lib.optionals (g.threshold != null) [
-      (mkDeviceCmd "microphone noise-gate threshold ${toString g.threshold}")
+      (mkDeviceCmd "microphone noise-gate threshold ${signed g.threshold}")
     ]
     ++ lib.optionals (g.attenuation != null) [
-      (mkDeviceCmd "microphone noise-gate attenuation ${toString g.attenuation}")
+      (mkDeviceCmd "microphone noise-gate attenuation ${signed g.attenuation}")
     ]
     ++ lib.optionals (g.attack != null) [
       (mkDeviceCmd "microphone noise-gate attack ${g.attack}")
@@ -168,7 +171,7 @@ let
       c = cfg.microphone.compressor;
     in
     lib.optionals (c.threshold != null) [
-      (mkDeviceCmd "microphone compressor threshold ${toString c.threshold}")
+      (mkDeviceCmd "microphone compressor threshold ${signed c.threshold}")
     ]
     ++ lib.optionals (c.ratio != null) [
       (mkDeviceCmd "microphone compressor ratio ${c.ratio}")
@@ -180,11 +183,11 @@ let
       (mkDeviceCmd "microphone compressor release ${c.release}")
     ]
     ++ lib.optionals (c.makeUp != null) [
-      (mkDeviceCmd "microphone compressor make-up ${toString c.makeUp}")
+      (mkDeviceCmd "microphone compressor make-up ${signed c.makeUp}")
     ];
 
   micDeEssCmds = lib.optionals (cfg.microphone.deEss != null) [
-    (mkDeviceCmd "microphone de-ess ${toString cfg.microphone.deEss}")
+    (mkDeviceCmd "microphone de-ess ${signed cfg.microphone.deEss}")
   ];
 
   micMonitorFxCmds = lib.optionals (cfg.microphone.monitorWithFx != null) [
@@ -196,10 +199,10 @@ let
     lib.mapAttrsToList (
       freq: eqcfg:
       lib.optionals (eqcfg.frequency != null) [
-        (mkDeviceCmd "microphone equaliser frequency ${freq} ${toString eqcfg.frequency}")
+        (mkDeviceCmd "microphone equaliser frequency ${freq} ${signed eqcfg.frequency}")
       ]
       ++ lib.optionals (eqcfg.gain != null) [
-        (mkDeviceCmd "microphone equaliser gain ${freq} ${toString eqcfg.gain}")
+        (mkDeviceCmd "microphone equaliser gain ${freq} ${signed eqcfg.gain}")
       ]
     ) cfg.microphone.equaliser
   );
@@ -209,10 +212,10 @@ let
     lib.mapAttrsToList (
       freq: eqcfg:
       lib.optionals (eqcfg.frequency != null) [
-        (mkDeviceCmd "microphone equaliser-mini frequency ${freq} ${toString eqcfg.frequency}")
+        (mkDeviceCmd "microphone equaliser-mini frequency ${freq} ${signed eqcfg.frequency}")
       ]
       ++ lib.optionals (eqcfg.gain != null) [
-        (mkDeviceCmd "microphone equaliser-mini gain ${freq} ${toString eqcfg.gain}")
+        (mkDeviceCmd "microphone equaliser-mini gain ${freq} ${signed eqcfg.gain}")
       ]
     ) cfg.microphone.equaliserMini
   );
@@ -276,37 +279,37 @@ let
       (mkDeviceCmd "effects reverb style ${r.style}")
     ]
     ++ lib.optionals (r.amount != null) [
-      (mkDeviceCmd "effects reverb amount ${toString r.amount}")
+      (mkDeviceCmd "effects reverb amount ${signed r.amount}")
     ]
     ++ lib.optionals (r.decay != null) [
-      (mkDeviceCmd "effects reverb decay ${toString r.decay}")
+      (mkDeviceCmd "effects reverb decay ${signed r.decay}")
     ]
     ++ lib.optionals (r.earlyLevel != null) [
-      (mkDeviceCmd "effects reverb early-level ${toString r.earlyLevel}")
+      (mkDeviceCmd "effects reverb early-level ${signed r.earlyLevel}")
     ]
     ++ lib.optionals (r.tailLevel != null) [
-      (mkDeviceCmd "effects reverb tail-level ${toString r.tailLevel}")
+      (mkDeviceCmd "effects reverb tail-level ${signed r.tailLevel}")
     ]
     ++ lib.optionals (r.preDelay != null) [
-      (mkDeviceCmd "effects reverb pre-delay ${toString r.preDelay}")
+      (mkDeviceCmd "effects reverb pre-delay ${signed r.preDelay}")
     ]
     ++ lib.optionals (r.lowColour != null) [
-      (mkDeviceCmd "effects reverb low-colour ${toString r.lowColour}")
+      (mkDeviceCmd "effects reverb low-colour ${signed r.lowColour}")
     ]
     ++ lib.optionals (r.highColour != null) [
-      (mkDeviceCmd "effects reverb high-colour ${toString r.highColour}")
+      (mkDeviceCmd "effects reverb high-colour ${signed r.highColour}")
     ]
     ++ lib.optionals (r.highFactor != null) [
-      (mkDeviceCmd "effects reverb high-factor ${toString r.highFactor}")
+      (mkDeviceCmd "effects reverb high-factor ${signed r.highFactor}")
     ]
     ++ lib.optionals (r.diffuse != null) [
-      (mkDeviceCmd "effects reverb diffuse ${toString r.diffuse}")
+      (mkDeviceCmd "effects reverb diffuse ${signed r.diffuse}")
     ]
     ++ lib.optionals (r.modSpeed != null) [
-      (mkDeviceCmd "effects reverb mod-speed ${toString r.modSpeed}")
+      (mkDeviceCmd "effects reverb mod-speed ${signed r.modSpeed}")
     ]
     ++ lib.optionals (r.modDepth != null) [
-      (mkDeviceCmd "effects reverb mod-depth ${toString r.modDepth}")
+      (mkDeviceCmd "effects reverb mod-depth ${signed r.modDepth}")
     ];
 
   # --- Echo ---
@@ -318,25 +321,25 @@ let
       (mkDeviceCmd "effects echo style ${e.style}")
     ]
     ++ lib.optionals (e.amount != null) [
-      (mkDeviceCmd "effects echo amount ${toString e.amount}")
+      (mkDeviceCmd "effects echo amount ${signed e.amount}")
     ]
     ++ lib.optionals (e.feedback != null) [
-      (mkDeviceCmd "effects echo feedback ${toString e.feedback}")
+      (mkDeviceCmd "effects echo feedback ${signed e.feedback}")
     ]
     ++ lib.optionals (e.tempo != null) [
-      (mkDeviceCmd "effects echo tempo ${toString e.tempo}")
+      (mkDeviceCmd "effects echo tempo ${signed e.tempo}")
     ]
     ++ lib.optionals (e.delayLeft != null) [
-      (mkDeviceCmd "effects echo delay-left ${toString e.delayLeft}")
+      (mkDeviceCmd "effects echo delay-left ${signed e.delayLeft}")
     ]
     ++ lib.optionals (e.delayRight != null) [
-      (mkDeviceCmd "effects echo delay-right ${toString e.delayRight}")
+      (mkDeviceCmd "effects echo delay-right ${signed e.delayRight}")
     ]
     ++ lib.optionals (e.feedbackXFBLtoR != null) [
-      (mkDeviceCmd "effects echo feedback-xfb-lto-r ${toString e.feedbackXFBLtoR}")
+      (mkDeviceCmd "effects echo feedback-xfb-lto-r ${signed e.feedbackXFBLtoR}")
     ]
     ++ lib.optionals (e.feedbackXFBRtoL != null) [
-      (mkDeviceCmd "effects echo feedback-xfb-rto-l ${toString e.feedbackXFBRtoL}")
+      (mkDeviceCmd "effects echo feedback-xfb-rto-l ${signed e.feedbackXFBRtoL}")
     ];
 
   # --- Pitch ---
@@ -348,10 +351,10 @@ let
       (mkDeviceCmd "effects pitch style ${p.style}")
     ]
     ++ lib.optionals (p.amount != null) [
-      (mkDeviceCmd "effects pitch amount ${toString p.amount}")
+      (mkDeviceCmd "effects pitch amount ${signed p.amount}")
     ]
     ++ lib.optionals (p.character != null) [
-      (mkDeviceCmd "effects pitch character ${toString p.character}")
+      (mkDeviceCmd "effects pitch character ${signed p.character}")
     ];
 
   # --- Gender ---
@@ -363,7 +366,7 @@ let
       (mkDeviceCmd "effects gender style ${g.style}")
     ]
     ++ lib.optionals (g.amount != null) [
-      (mkDeviceCmd "effects gender amount ${toString g.amount}")
+      (mkDeviceCmd "effects gender amount ${signed g.amount}")
     ];
 
   # --- Megaphone ---
@@ -375,10 +378,10 @@ let
       (mkDeviceCmd "effects megaphone style ${m.style}")
     ]
     ++ lib.optionals (m.amount != null) [
-      (mkDeviceCmd "effects megaphone amount ${toString m.amount}")
+      (mkDeviceCmd "effects megaphone amount ${signed m.amount}")
     ]
     ++ lib.optionals (m.postGain != null) [
-      (mkDeviceCmd "effects megaphone post-gain ${toString m.postGain}")
+      (mkDeviceCmd "effects megaphone post-gain ${signed m.postGain}")
     ]
     ++ lib.optionals (m.enabled != null) [
       (mkDeviceCmd "effects megaphone enabled ${lib.boolToString m.enabled}")
@@ -396,27 +399,27 @@ let
       lib.mapAttrsToList (
         range: rcfg:
         lib.optionals (rcfg.gain != null) [
-          (mkDeviceCmd "effects robot gain ${range} ${toString rcfg.gain}")
+          (mkDeviceCmd "effects robot gain ${range} ${signed rcfg.gain}")
         ]
         ++ lib.optionals (rcfg.frequency != null) [
-          (mkDeviceCmd "effects robot frequency ${range} ${toString rcfg.frequency}")
+          (mkDeviceCmd "effects robot frequency ${range} ${signed rcfg.frequency}")
         ]
         ++ lib.optionals (rcfg.bandwidth != null) [
-          (mkDeviceCmd "effects robot bandwidth ${range} ${toString rcfg.bandwidth}")
+          (mkDeviceCmd "effects robot bandwidth ${range} ${signed rcfg.bandwidth}")
         ]
       ) r.ranges
     )
     ++ lib.optionals (r.waveform != null) [
-      (mkDeviceCmd "effects robot wave-form ${toString r.waveform}")
+      (mkDeviceCmd "effects robot wave-form ${signed r.waveform}")
     ]
     ++ lib.optionals (r.pulseWidth != null) [
-      (mkDeviceCmd "effects robot pulse-width ${toString r.pulseWidth}")
+      (mkDeviceCmd "effects robot pulse-width ${signed r.pulseWidth}")
     ]
     ++ lib.optionals (r.threshold != null) [
-      (mkDeviceCmd "effects robot threshold ${toString r.threshold}")
+      (mkDeviceCmd "effects robot threshold ${signed r.threshold}")
     ]
     ++ lib.optionals (r.dryMix != null) [
-      (mkDeviceCmd "effects robot dry-mix ${toString r.dryMix}")
+      (mkDeviceCmd "effects robot dry-mix ${signed r.dryMix}")
     ]
     ++ lib.optionals (r.enabled != null) [
       (mkDeviceCmd "effects robot enabled ${lib.boolToString r.enabled}")
@@ -431,13 +434,13 @@ let
       (mkDeviceCmd "effects hard-tune style ${h.style}")
     ]
     ++ lib.optionals (h.amount != null) [
-      (mkDeviceCmd "effects hard-tune amount ${toString h.amount}")
+      (mkDeviceCmd "effects hard-tune amount ${signed h.amount}")
     ]
     ++ lib.optionals (h.rate != null) [
-      (mkDeviceCmd "effects hard-tune rate ${toString h.rate}")
+      (mkDeviceCmd "effects hard-tune rate ${signed h.rate}")
     ]
     ++ lib.optionals (h.window != null) [
-      (mkDeviceCmd "effects hard-tune window ${toString h.window}")
+      (mkDeviceCmd "effects hard-tune window ${signed h.window}")
     ]
     ++ lib.optionals (h.source != null) [
       (mkDeviceCmd "effects hard-tune source ${h.source}")
@@ -498,10 +501,10 @@ let
     ]
     # mod1, mod2, waterfall are only valid when an animation mode is active
     ++ lib.optionals (hasAnimation && a.mod1 != null) [
-      (mkDeviceCmd "lighting animation mod1 ${toString a.mod1}")
+      (mkDeviceCmd "lighting animation mod1 ${signed a.mod1}")
     ]
     ++ lib.optionals (hasAnimation && a.mod2 != null) [
-      (mkDeviceCmd "lighting animation mod2 ${toString a.mod2}")
+      (mkDeviceCmd "lighting animation mod2 ${signed a.mod2}")
     ]
     ++ lib.optionals (hasAnimation && a.waterfall != null) [
       (mkDeviceCmd "lighting animation water-fall ${a.waterfall}")
@@ -592,7 +595,7 @@ let
 
   # --- Bleep volume ---
   bleepCmds = lib.optionals (cfg.bleepVolume != null) [
-    (mkDeviceCmd "bleep-volume -- ${toString cfg.bleepVolume}")
+    (mkDeviceCmd "bleep-volume ${signed cfg.bleepVolume}")
   ];
 
   # --- Device settings commands ---
@@ -601,10 +604,10 @@ let
       s = cfg.settings;
     in
     lib.optionals (s.muteHoldDuration != null) [
-      (mkDeviceCmd "settings mute-hold-duration ${toString s.muteHoldDuration}")
+      (mkDeviceCmd "settings mute-hold-duration ${signed s.muteHoldDuration}")
     ]
     ++ lib.optionals (s.samplePreRecordBuffer != null) [
-      (mkDeviceCmd "settings sample-pre-record-buffer ${toString s.samplePreRecordBuffer}")
+      (mkDeviceCmd "settings sample-pre-record-buffer ${signed s.samplePreRecordBuffer}")
     ]
     ++ lib.optionals (s.monitorWithFx != null) [
       (mkDeviceCmd "settings monitor-with-fx ${lib.boolToString s.monitorWithFx}")
@@ -963,7 +966,7 @@ in
 
       compressor = {
         threshold = mkNullInt "Compressor threshold in dB (-24 to 0)";
-        ratio = mkNullStr "Compressor ratio (e.g., ratio1-0, ratio1-1, ... ratio20-0)";
+        ratio = mkNullStr "Compressor ratio (e.g., ratio1-0, ratio1-1, ... ratio64-0)";
         attack = mkNullStr "Compressor attack time (e.g., comp0ms, comp2ms, comp3ms, ... comp20ms)";
         release = mkNullStr "Compressor release time (e.g., comp0ms, comp15ms, comp25ms, ... comp1000ms)";
         makeUp = mkNullInt "Compressor make-up gain in dB";
@@ -1083,7 +1086,7 @@ in
       };
 
       megaphone = {
-        style = mkNullStr "Megaphone style: megaphone, radio, on-the-phone, overdrive, buzz-cutt, tweed, hi-fi, television";
+        style = mkNullStr "Megaphone style: megaphone, radio, on-the-phone, overdrive, buzz-cutt, tweed";
         amount = mkNullInt "Megaphone amount (0-100)";
         postGain = mkNullInt "Megaphone post-processing gain (dB)";
         enabled = mkNullBool "Enable or disable the megaphone button";

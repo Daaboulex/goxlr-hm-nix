@@ -176,7 +176,7 @@ Type: `null or signed integer`. Default: `null`.
 
 ### `programs.goxlr.effects.megaphone.style`
 
-Megaphone style: megaphone, radio, on-the-phone, overdrive, buzz-cutt, tweed, hi-fi, television
+Megaphone style: megaphone, radio, on-the-phone, overdrive, buzz-cutt, tweed
 
 Type: `null or string`. Default: `null`.
 
@@ -614,7 +614,7 @@ Type: `null or signed integer`. Default: `null`.
 
 ### `programs.goxlr.microphone.compressor.ratio`
 
-Compressor ratio (e.g., ratio1-0, ratio1-1, ... ratio20-0)
+Compressor ratio (e.g., ratio1-0, ratio1-1, ... ratio64-0)
 
 Type: `null or string`. Default: `null`.
 

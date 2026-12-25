@@ -46,6 +46,73 @@
             module = ./module.nix;
             config.programs.goxlr.enable = true;
           };
+
+          checks.apply-commands-parse =
+            let
+              pkgs = inputs.nixpkgs.legacyPackages.${system};
+              home = inputs.home-manager.lib.homeManagerConfiguration {
+                inherit pkgs;
+                modules = [
+                  ./module.nix
+                  {
+                    home = {
+                      username = "ci";
+                      homeDirectory = "/home/ci";
+                      stateVersion = "24.05";
+                    };
+                    programs.goxlr = {
+                      enable = true;
+                      microphone = {
+                        gate.threshold = -30;
+                        compressor.threshold = -20;
+                        equaliser."equalizer31-hz".gain = -2;
+                      };
+                      effects = {
+                        reverb = {
+                          earlyLevel = -5;
+                          tailLevel = -5;
+                          lowColour = -10;
+                          highColour = -10;
+                          highFactor = -5;
+                          diffuse = -10;
+                          modSpeed = -5;
+                          modDepth = -5;
+                        };
+                        pitch.amount = -6;
+                        gender.amount = -3;
+                        megaphone = {
+                          style = "megaphone";
+                          postGain = -4;
+                        };
+                        robot = {
+                          threshold = -20;
+                          dryMix = -6;
+                          ranges.low.gain = -4;
+                        };
+                      };
+                    };
+                  }
+                ];
+              };
+            in
+            pkgs.runCommand "goxlr-apply-commands-parse" { nativeBuildInputs = [ pkgs.goxlr-utility ]; } ''
+              seen=0
+              while IFS= read -r command; do
+                seen=$((seen + 1))
+                status=0
+                eval "$command" >/dev/null 2>refusal || status=$?
+                if [ "$status" -eq 2 ]; then
+                  echo "goxlr-client refuses a command the module generates: $command" >&2
+                  cat refusal >&2
+                  exit 1
+                fi
+              done < <(grep '^goxlr-client ' ${toString home.config.systemd.user.services.goxlr-apply.Service.ExecStart})
+              if [ "$seen" -eq 0 ]; then
+                echo "the apply script holds no goxlr-client command" >&2
+                exit 1
+              fi
+              echo "$seen commands parsed" >$out
+            '';
         };
 
       flake.homeModules.default = import ./module.nix;
