@@ -113,6 +113,31 @@
               fi
               echo "$seen commands parsed" >$out
             '';
+
+          checks.export-fits-module =
+            let
+              pkgs = inputs.nixpkgs.legacyPackages.${system};
+              nixpkgsLib = builtins.path {
+                name = "nixpkgs-lib";
+                path = inputs.nixpkgs + "/lib";
+              };
+            in
+            pkgs.runCommand "goxlr-export-fits-module"
+              {
+                nativeBuildInputs = [
+                  pkgs.jq
+                  pkgs.nix
+                  (pkgs.writeShellScriptBin "goxlr-client" "cat ${./tests/status.json}")
+                ];
+              }
+              ''
+                bash ${./export-config.sh} >export.nix
+                nix-instantiate --store "$PWD/store" --eval --strict --json ${./tests/evaluate-export.nix} \
+                  --arg nixpkgsLib ${nixpkgsLib} \
+                  --arg module ${./module.nix} \
+                  --arg status ${./tests/status.json} \
+                  --arg export ./export.nix >$out
+              '';
         };
 
       flake.homeModules.default = import ./module.nix;

@@ -149,6 +149,12 @@ vol_percent() {
   echo $(((raw * 100 + 127) / 255))
 }
 
+# why: goxlr-client sets the level 34 * percent / 100 - 34 rounded down, so the way back rounds up
+bleep_percent() {
+  local level=$(($1 < -34 ? -34 : $1))
+  echo $((((level + 34) * 100 + 33) / 34))
+}
+
 # ---------------------------------------------------------------------------
 # Enum lookup tables  (JSON integer index → CLI string)
 # Built from `goxlr-client microphone noise-gate attack --help` etc.
@@ -560,7 +566,7 @@ emit_full_profile() {
   # Bleep volume
   local bleep_raw bleep_pct
   bleep_raw=$(echo "$MIXER" | jq -r '.levels.bleep')
-  bleep_pct=$(vol_percent "$bleep_raw")
+  bleep_pct=$(bleep_percent "$bleep_raw")
   echo "${prefix}  # Bleep button volume"
   echo "${prefix}  bleepVolume = ${bleep_pct};"
   echo "${prefix}"

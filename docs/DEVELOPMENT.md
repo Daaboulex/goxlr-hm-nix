@@ -14,9 +14,16 @@ checks without building them. This repository holds a module and no package.
 
 ## Checks
 
-The flake declares one check of its own, `module-eval`. It instantiates the
-Home Manager module with `programs.goxlr.enable = true`, so an error that only
-shows once the module is enabled surfaces.
+The flake declares three checks of its own:
+
+- `module-eval` instantiates the Home Manager module with
+  `programs.goxlr.enable = true`, so an error that only shows once the module
+  is enabled surfaces.
+- `apply-commands-parse` runs commands the module generates through the
+  packaged `goxlr-client`, which refuses one it cannot parse.
+- `export-fits-module` runs `export-config.sh` on
+  [a made-up status](../tests/status.json) of a full GoXLR and evaluates what
+  it prints through the module's options.
 
 The formatter, the lint hooks and the dev shell come from the `std` input,
 `github:Daaboulex/nix-packaging-standard`.

@@ -6,8 +6,10 @@ microphone settings, effects and lighting, and a user service applies them
 through `goxlr-client` when you log in. It is for someone who already runs the
 GoXLR Utility and wants the mixer to come up as declared.
 
-Both the GoXLR and the GoXLR Mini are supported. The repository's own check
-only evaluates the module. No check here runs against a real mixer.
+Both the GoXLR and the GoXLR Mini are supported. The repository's checks
+evaluate the module, let the packaged `goxlr-client` parse the commands it
+generates and hold the output of `export-config.sh` against its options. No
+check here runs against a real mixer.
 
 ## Install
 

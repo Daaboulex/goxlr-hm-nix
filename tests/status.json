@@ -1,0 +1,149 @@
+{
+  "config": {
+    "daemon_version": "1.2.4",
+    "autostart_enabled": true,
+    "show_tray_icon": true,
+    "tts_enabled": false,
+    "allow_network_access": false,
+    "log_level": "Info",
+    "firmware_source": "Live",
+    "open_ui_on_launch": false
+  },
+  "mixers": {
+    "FIXTURE": {
+      "hardware": { "serial_number": "FIXTURE", "device_type": "Full" },
+      "shutdown_commands": [{ "LoadProfile": ["Night", true] }],
+      "sleep_commands": [{ "LoadMicProfile": ["Quiet", true] }],
+      "wake_commands": [{ "ReloadSettings": [] }],
+      "fader_status": {
+        "A": { "channel": "Mic", "mute_type": "All", "mute_state": "Unmuted" },
+        "B": { "channel": "LineIn", "mute_type": "ToStream2", "mute_state": "MutedToX" },
+        "C": { "channel": "MicMonitor", "mute_type": "ToStreams", "mute_state": "MutedToAll" },
+        "D": { "channel": "LineOut", "mute_type": "ToLineOut", "mute_state": "Unmuted" }
+      },
+      "mic_status": {
+        "mic_type": "Condenser",
+        "mic_gains": { "Dynamic": 37, "Condenser": 36, "Jack": 30 },
+        "noise_gate": { "threshold": -40, "attack": 0, "release": 45, "enabled": true, "attenuation": 30 },
+        "compressor": { "threshold": -18, "ratio": 14, "attack": 19, "release": 19, "makeup_gain": 3 }
+      },
+      "levels": {
+        "submix_supported": true,
+        "output_monitor": "StreamMix2",
+        "volumes": {
+          "Mic": 255,
+          "LineIn": 128,
+          "Console": 127,
+          "System": 209,
+          "Game": 200,
+          "Chat": 191,
+          "Sample": 64,
+          "Music": 150,
+          "Headphones": 230,
+          "MicMonitor": 0,
+          "LineOut": 1
+        },
+        "submix": {
+          "inputs": {
+            "Mic": { "volume": 255, "linked": true, "ratio": 1.0 },
+            "LineIn": { "volume": 128, "linked": false, "ratio": 1.0 },
+            "Console": { "volume": 127, "linked": false, "ratio": 1.0 },
+            "System": { "volume": 100, "linked": true, "ratio": 0.5 },
+            "Game": { "volume": 90, "linked": false, "ratio": 1.0 },
+            "Chat": { "volume": 80, "linked": true, "ratio": 0.4 },
+            "Sample": { "volume": 10, "linked": false, "ratio": 1.0 },
+            "Music": { "volume": 0, "linked": false, "ratio": 1.0 }
+          },
+          "outputs": {
+            "Headphones": "A",
+            "BroadcastMix": "B",
+            "ChatMic": "A",
+            "Sampler": "A",
+            "LineOut": "B",
+            "StreamMix2": "B"
+          }
+        },
+        "bleep": -20,
+        "deess": 35
+      },
+      "router": {
+        "Microphone": { "Headphones": false, "BroadcastMix": true, "ChatMic": true, "Sampler": true, "LineOut": false, "StreamMix2": true },
+        "Chat": { "Headphones": true, "BroadcastMix": false, "ChatMic": false, "Sampler": false, "LineOut": true, "StreamMix2": false },
+        "Music": { "Headphones": true, "BroadcastMix": true, "ChatMic": false, "Sampler": false, "LineOut": true, "StreamMix2": true },
+        "Game": { "Headphones": true, "BroadcastMix": true, "ChatMic": false, "Sampler": false, "LineOut": true, "StreamMix2": false },
+        "Console": { "Headphones": true, "BroadcastMix": false, "ChatMic": false, "Sampler": false, "LineOut": true, "StreamMix2": false },
+        "LineIn": { "Headphones": true, "BroadcastMix": false, "ChatMic": false, "Sampler": false, "LineOut": true, "StreamMix2": false },
+        "System": { "Headphones": true, "BroadcastMix": false, "ChatMic": false, "Sampler": false, "LineOut": true, "StreamMix2": false },
+        "Samples": { "Headphones": true, "BroadcastMix": true, "ChatMic": true, "Sampler": false, "LineOut": true, "StreamMix2": true }
+      },
+      "cough_button": { "is_toggle": false, "mute_type": "ToVoiceChat", "state": "Unmuted" },
+      "lighting": {
+        "animation": {
+          "supported": true,
+          "mode": "RetroRainbow",
+          "mod1": 10,
+          "mod2": 20,
+          "waterfall_direction": "Down"
+        },
+        "faders": {
+          "A": { "style": "TwoColour", "colours": { "colour_one": "00FFFF", "colour_two": "000000" } },
+          "B": { "style": "Gradient", "colours": { "colour_one": "00FFFF", "colour_two": "FF00FF" } },
+          "C": { "style": "Meter", "colours": { "colour_one": "00FF00", "colour_two": "000000" } },
+          "D": { "style": "GradientMeter", "colours": { "colour_one": "FF0000", "colour_two": "0000FF" } }
+        },
+        "buttons": {
+          "Fader1Mute": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000001" } },
+          "Fader2Mute": { "off_style": "Colour2", "colours": { "colour_one": "00FFFF", "colour_two": "000002" } },
+          "Fader3Mute": { "off_style": "DimmedColour2", "colours": { "colour_one": "00FFFF", "colour_two": "000003" } },
+          "Fader4Mute": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000004" } },
+          "Bleep": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000005" } },
+          "Cough": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000006" } },
+          "EffectSelect1": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000007" } },
+          "EffectSelect2": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000008" } },
+          "EffectSelect3": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000009" } },
+          "EffectSelect4": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "00000A" } },
+          "EffectSelect5": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "00000B" } },
+          "EffectSelect6": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "00000C" } },
+          "EffectFx": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "00000D" } },
+          "EffectMegaphone": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "00000E" } },
+          "EffectRobot": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "00000F" } },
+          "EffectHardTune": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000010" } },
+          "SamplerSelectA": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000011" } },
+          "SamplerSelectB": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000012" } },
+          "SamplerSelectC": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000013" } },
+          "SamplerTopLeft": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000014" } },
+          "SamplerTopRight": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000015" } },
+          "SamplerBottomLeft": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000016" } },
+          "SamplerBottomRight": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000017" } },
+          "SamplerClear": { "off_style": "Dimmed", "colours": { "colour_one": "00FFFF", "colour_two": "000018" } }
+        },
+        "simple": {
+          "Global": { "colour_one": "003FFA" },
+          "Accent": { "colour_one": "FFF80C" },
+          "Scribble1": { "colour_one": "00FFF1" },
+          "Scribble2": { "colour_one": "00FFF2" },
+          "Scribble3": { "colour_one": "00FFF3" },
+          "Scribble4": { "colour_one": "00FFF4" }
+        },
+        "encoders": {
+          "Reverb": { "colour_one": "100001", "colour_two": "100002", "colour_three": "100003" },
+          "Pitch": { "colour_one": "200001", "colour_two": "200002", "colour_three": "200003" },
+          "Echo": { "colour_one": "300001", "colour_two": "300002", "colour_three": "300003" },
+          "Gender": { "colour_one": "400001", "colour_two": "400002", "colour_three": "400003" }
+        }
+      },
+      "settings": {
+        "mute_hold_duration": 500,
+        "vc_mute_also_mute_cm": true,
+        "enable_monitor_with_fx": false,
+        "lock_faders": false
+      },
+      "profile_name": "Default",
+      "mic_profile_name": "Studio"
+    }
+  },
+  "files": {
+    "profiles": ["Default", "Night"],
+    "mic_profiles": ["Studio", "Quiet"]
+  }
+}

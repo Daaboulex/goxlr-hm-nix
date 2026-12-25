@@ -1,8 +1,7 @@
 # GoXLR Mini and full GoXLR
 
-Both devices are supported. The one check this flake declares evaluates the
-module with `enable = true` and stops there. No check in the repository runs
-against a real mixer.
+Both devices are supported. No check in the repository runs against a real
+mixer.
 
 ## What a Mini does not have
 
