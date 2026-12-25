@@ -8,14 +8,14 @@
 #   --profile <name>  Export a specific device profile by name
 #   -h, --help        Show this help message
 #
-# The output is valid Nix that can be pasted under a host config's
-# programs.goxlr = { ... }; block.  Volumes are converted from the
-# internal 0-255 range to 0-100 percent.  PascalCase names from the
-# JSON status are converted to kebab-case for the Nix module options.
+# The output is Nix to paste as programs.goxlr in a host config.  With
+# --all-profiles it is one block per profile, to choose from.  Volumes
+# are converted to 0-100 percent, and the PascalCase names of the JSON
+# status to the kebab-case the Nix module options take.
 #
 # GoXLR Full vs Mini:
-#   Full-only features (effects, sampler, scribbles, encoder lighting)
-#   are exported when present and skipped when the device is a Mini.
+#   Encoder lighting is exported when the device has it.  Effects, the
+#   sampler, the scribble screens and the equaliser are never exported.
 
 set -euo pipefail
 
