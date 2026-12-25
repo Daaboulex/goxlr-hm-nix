@@ -640,9 +640,9 @@ emit_full_profile() {
     echo "$MIXER" | jq -r '.lighting.encoders | to_entries[] | .key' | while read -r enc; do
       local nix_enc c1 c2 c3
       nix_enc=$(map_encoder_name "$enc")
-      c1=$(echo "$MIXER" | jq -r ".lighting.encoders.\"${enc}\".colours.colour_one // empty")
-      c2=$(echo "$MIXER" | jq -r ".lighting.encoders.\"${enc}\".colours.colour_two // empty")
-      c3=$(echo "$MIXER" | jq -r ".lighting.encoders.\"${enc}\".colours.colour_three // empty")
+      c1=$(echo "$MIXER" | jq -r ".lighting.encoders.\"${enc}\".colour_one // empty")
+      c2=$(echo "$MIXER" | jq -r ".lighting.encoders.\"${enc}\".colour_two // empty")
+      c3=$(echo "$MIXER" | jq -r ".lighting.encoders.\"${enc}\".colour_three // empty")
       echo "${prefix}      ${nix_enc} = {"
       echo "${prefix}        colour1 = \"${c1}\";"
       echo "${prefix}        colour2 = \"${c2}\";"
