@@ -69,12 +69,17 @@ and the `profile` and `micProfile` options only load one by name.
 ## Power actions
 
 `powerActions.shutdown`, `powerActions.sleep` and `powerActions.wake` name a
-device profile, a microphone profile or a profile whose colours to load. They
-are not sent through `goxlr-client`. The apply script rewrites the daemon's
-own `~/.config/goxlr-utility/settings.json` with `jq` instead.
+device profile, a microphone profile or a profile whose colours to load.
+`goxlr-client` has no command for them, so the apply script rewrites the
+daemon's own `~/.config/goxlr-utility/settings.json` with `jq`.
 
 It writes the shutdown, sleep and wake command lists of the mixer named by
 `device`, or of the first mixer in the file when `device` is unset. Once any
 power action is declared all three lists are replaced, so an action with
 nothing declared becomes an empty list. If the settings file does not exist
 yet, nothing is written.
+
+The daemon reads that file only when it starts. From then on it keeps the
+settings in memory and writes the whole file whenever it saves one, as it does
+when `profile` loads a device profile. The apply script runs while the daemon
+runs, so its change is lost if the daemon saves before it starts again.
