@@ -5,11 +5,6 @@
   },
   "packageFile": null,
   "hashes": [],
-  "verify": {
-    "binary": null,
-    "args": null,
-    "check": "eval"
-  },
   "description": "GoXLR Utility Home Manager module for NixOS - declarative mixer state (faders, routing, mic, effects) via goxlr-client",
   "topics": [
     "nix",
