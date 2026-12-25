@@ -718,7 +718,7 @@ let
 
   applyScript = pkgs.writeShellScript "goxlr-apply" ''
     set -euo pipefail
-    export PATH="${lib.makeBinPath [ pkgs.goxlr-utility ]}:$PATH"
+    export PATH="${lib.makeBinPath [ cfg.package ]}:$PATH"
 
     reason=""
     for i in $(seq 1 30); do
@@ -851,6 +851,14 @@ in
 {
   options.programs.goxlr = {
     enable = lib.mkEnableOption "declarative GoXLR mixer configuration via goxlr-client";
+
+    package = lib.mkPackageOption pkgs "goxlr-utility" {
+      extraDescription = ''
+        Its `goxlr-client` applies the settings. Where the system sets
+        `services.goxlr-utility.package`, name the same package here, so
+        that the client fits the daemon.
+      '';
+    };
 
     device = mkNullStr "Device serial number (required if multiple GoXLRs connected)";
 

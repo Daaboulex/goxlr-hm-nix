@@ -18,8 +18,8 @@ state a user sees and nothing else.
 ## How the state is applied
 
 Nix turns every declared value into one `goxlr-client` command and writes the
-commands into a script. The script takes `goxlr-client` from nixpkgs'
-`goxlr-utility` package.
+commands into a script. The script takes `goxlr-client` from
+`programs.goxlr.package`, by default nixpkgs' `goxlr-utility`.
 
 The script first asks `goxlr-client --status-json` once a second, up to thirty
 times. With `device` set it also waits until that serial is among the

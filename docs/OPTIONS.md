@@ -12,6 +12,14 @@ Whether to enable declarative GoXLR mixer configuration via goxlr-client.
 
 Type: `boolean`. Default: `false`.
 
+### `programs.goxlr.package`
+
+The goxlr-utility package to use. Its `goxlr-client` applies the settings. Where the system sets
+`services.goxlr-utility.package`, name the same package here, so
+that the client fits the daemon.
+
+Type: `package`. Default: `pkgs.goxlr-utility`.
+
 ### `programs.goxlr.bleepVolume`
 
 Bleep button volume (0-100 percent)
