@@ -19,8 +19,9 @@ The flake declares three checks of its own:
 - `module-eval` instantiates the Home Manager module with
   `programs.goxlr.enable = true`, so an error that only shows once the module
   is enabled surfaces.
-- `apply-commands-parse` runs commands the module generates through the
-  packaged `goxlr-client`, which refuses one it cannot parse.
+- `apply-commands-parse` runs the commands a sample configuration generates
+  through the packaged `goxlr-client`, which refuses one it cannot parse. An
+  option the sample does not set is not covered.
 - `export-fits-module` runs `export-config.sh` on
   [a made-up status](../tests/status.json) of a full GoXLR and evaluates what
   it prints through the module's options.
@@ -34,10 +35,17 @@ request.
 
 ## Updating
 
-This repository is original code. There is no upstream project, no upstream
-license and nothing to track, which `.github/update.json` records as an
-upstream of type `none`.
+The module is original code, but every command it generates is one of
+`goxlr-client`, and `export-config.sh` reads the status that client prints.
+Both belong to the
+[GoXLR Utility](https://github.com/GoXLR-on-Linux/goxlr-utility), which nixpkgs
+packages as `goxlr-utility`.
 
-nixpkgs follows `nixos-unstable`.
-[.github/workflows/maintenance.yml](../.github/workflows/maintenance.yml) runs
-the standard's maintenance workflow on a schedule.
+This repository pins no version of it, so `.github/update.json` records an
+upstream of type `none`. A new version arrives with nixpkgs, which follows
+`nixos-unstable`:
+[.github/workflows/maintenance.yml](../.github/workflows/maintenance.yml)
+refreshes `flake.lock` on a schedule and builds the checks against it.
+`apply-commands-parse` fails when the new client refuses a command of its
+sample. A status in a new shape goes unnoticed, because the status the export
+is checked with is a file in this repository.
