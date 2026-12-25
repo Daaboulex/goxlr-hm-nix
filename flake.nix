@@ -64,24 +64,14 @@
                 ];
               };
             in
-            pkgs.runCommand "goxlr-apply-commands-parse" { nativeBuildInputs = [ pkgs.goxlr-utility ]; } ''
-              seen=0
-              while IFS= read -r command; do
-                seen=$((seen + 1))
-                status=0
-                eval "$command" >/dev/null 2>refusal || status=$?
-                if [ "$status" -eq 2 ]; then
-                  echo "goxlr-client refuses a command the module generates: $command" >&2
-                  cat refusal >&2
-                  exit 1
-                fi
-              done < <(sed -n 's/ || { .*//; /^goxlr-client /p' ${toString home.config.systemd.user.services.goxlr-apply.Service.ExecStart})
-              if [ "$seen" -eq 0 ]; then
-                echo "the apply script holds no goxlr-client command" >&2
-                exit 1
-              fi
-              echo "$seen commands parsed" >$out
-            '';
+            inputs.std.lib.commandsParse {
+              inherit pkgs;
+              name = "goxlr-apply-commands-parse";
+              client = pkgs.goxlr-utility;
+              program = "goxlr-client";
+              command = "^(goxlr-client [^|]*)";
+              scripts = [ (toString home.config.systemd.user.services.goxlr-apply.Service.ExecStart) ];
+            };
 
           checks.export-fits-module =
             let
