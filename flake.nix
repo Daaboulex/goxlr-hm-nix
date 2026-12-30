@@ -73,6 +73,11 @@
               scripts = [ (toString home.config.systemd.user.services.goxlr-apply.Service.ExecStart) ];
             };
 
+          checks.power-actions-reach-the-daemon = import ./tests/power-actions.nix {
+            pkgs = inputs.nixpkgs.legacyPackages.${system};
+            inherit (inputs) home-manager;
+          };
+
           checks.export-fits-module =
             let
               pkgs = inputs.nixpkgs.legacyPackages.${system};

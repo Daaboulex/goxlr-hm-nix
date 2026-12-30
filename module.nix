@@ -663,57 +663,65 @@ let
     ++ lightingEncoderCmds
     ++ cfg.extraCommands;
 
-  # --- Power action commands (jq patch for settings.json) ---
-  mkPowerActionJson =
-    action:
-    let
-      a = cfg.powerActions.${action};
-    in
-    lib.optionals (a.profile != null) [ ''{"LoadProfile":["${a.profile}",false]}'' ]
-    ++ lib.optionals (a.micProfile != null) [ ''{"LoadMicProfile":["${a.micProfile}",false]}'' ]
-    ++ lib.optionals (a.loadColours != null) [ ''{"LoadProfileColours":"${a.loadColours}"}'' ];
+  # --- Power action commands ---
+  loads =
+    a:
+    lib.optional (a.profile != null) {
+      LoadProfile = [
+        a.profile
+        false
+      ];
+    }
+    ++ lib.optional (a.micProfile != null) {
+      LoadMicProfile = [
+        a.micProfile
+        false
+      ];
+    }
+    ++ lib.optional (a.loadColours != null) { LoadProfileColours = a.loadColours; };
 
-  mkWakeActionJson =
-    let
-      a = cfg.powerActions.wake;
-      reloadCmd = lib.optionals a.reloadSettings [ ''{"ReloadSettings":[]}'' ];
-    in
-    reloadCmd
-    ++ lib.optionals (a.micProfile != null) [ ''{"LoadMicProfile":["${a.micProfile}",false]}'' ]
-    ++ lib.optionals (a.profile != null) [ ''{"LoadProfile":["${a.profile}",false]}'' ]
-    ++ lib.optionals (a.loadColours != null) [ ''{"LoadProfileColours":"${a.loadColours}"}'' ];
+  powerActions = {
+    SetShutdownCommands = loads cfg.powerActions.shutdown;
+    SetSleepCommands = loads cfg.powerActions.sleep;
+    SetWakeCommands =
+      lib.optional cfg.powerActions.wake.reloadSettings { ReloadSettings = [ ]; }
+      ++ loads cfg.powerActions.wake;
+  };
 
-  hasPowerActions =
-    cfg.powerActions.shutdown.profile != null
-    || cfg.powerActions.shutdown.micProfile != null
-    || cfg.powerActions.shutdown.loadColours != null
-    || cfg.powerActions.sleep.profile != null
-    || cfg.powerActions.sleep.micProfile != null
-    || cfg.powerActions.sleep.loadColours != null
-    || cfg.powerActions.wake.profile != null
-    || cfg.powerActions.wake.micProfile != null
-    || cfg.powerActions.wake.loadColours != null
-    || cfg.powerActions.wake.reloadSettings;
-
-  shutdownJson = "[${lib.concatStringsSep "," (mkPowerActionJson "shutdown")}]";
-  sleepJson = "[${lib.concatStringsSep "," (mkPowerActionJson "sleep")}]";
-  wakeJson = "[${lib.concatStringsSep "," mkWakeActionJson}]";
-
-  # jq filter — targets a specific device serial, or first device if unspecified
-  deviceJqPath =
-    if cfg.device != null then ".devices.\"${cfg.device}\"" else "(.devices | to_entries[0].value)";
+  hasPowerActions = lib.any (commands: commands != [ ]) (lib.attrValues powerActions);
 
   powerActionsScript = lib.optionalString hasPowerActions ''
-    # Patch daemon settings.json with declarative power actions
-    _settings="$HOME/.config/goxlr-utility/settings.json"
-    if [ -f "$_settings" ]; then
-      ${pkgs.jq}/bin/jq '
-        ${deviceJqPath}.shutdown_commands = ${shutdownJson}
-        | ${deviceJqPath}.sleep_commands = ${sleepJson}
-        | ${deviceJqPath}.wake_commands = ${wakeJson}
-      ' "$_settings" > "$_settings.tmp" && mv "$_settings.tmp" "$_settings"
-      echo "Power actions patched in settings.json"
+    serial=${
+      if cfg.device != null then
+        lib.escapeShellArg cfg.device
+      else
+        "$(${pkgs.jq}/bin/jq -r '.mixers | keys_unsorted[0] // empty' <<<\"$status\")"
+    }
+    if [ -z "$serial" ]; then
+      echo "goxlr-apply: the daemon knows no GoXLR, so the power actions are not set" >&2
+      exit 1
     fi
+    endpoint="$(${pkgs.jq}/bin/jq -r '
+      .config.http_settings
+      | select(.enabled)
+      | "http://\(if .bind_address == "0.0.0.0" then "localhost" else .bind_address end):\(.port)/api/command"
+    ' <<<"$status")"
+    if [ -z "$endpoint" ]; then
+      echo "goxlr-apply: the daemon's HTTP server is off, and the power actions go through it" >&2
+      exit 1
+    fi
+    for action in ${
+      lib.escapeShellArgs (
+        lib.mapAttrsToList (name: commands: builtins.toJSON { ${name} = commands; }) powerActions
+      )
+    }; do
+      answer="$(${pkgs.jq}/bin/jq -nc --arg serial "$serial" --argjson action "$action" '{Command: [$serial, $action]}' \
+        | ${pkgs.curl}/bin/curl --silent --show-error --json @- "$endpoint")"
+      if [ "$answer" != '"Ok"' ]; then
+        echo "goxlr-apply: the daemon refused $action: $answer" >&2
+        exit 1
+      fi
+    done
   '';
 
   applyScript = pkgs.writeShellScript "goxlr-apply" ''

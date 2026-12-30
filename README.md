@@ -117,10 +117,9 @@ and `--all-profiles` exports every profile.
   written, so a misspelt one fails at login.
 - `export-config.sh` does not write effects, the sampler, the scribble screens
   or the equaliser.
-- `powerActions` are written into the daemon's own
-  `~/.config/goxlr-utility/settings.json`. The daemon reads that file only when
-  it starts and writes it again from memory, so power actions applied while it
-  runs can be lost.
+- `powerActions` go to the running daemon through its HTTP server, which is on
+  unless it was started with `--http-disable`. With the server off,
+  `goxlr-apply` fails and says so.
 
 ## When the mixer does not come up as declared
 
